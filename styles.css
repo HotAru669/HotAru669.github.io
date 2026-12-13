@@ -16,9 +16,17 @@
   --cta: light-dark(#263cda, #adbbff);
   --on-cta: light-dark(#fff, #101534);
   --acid: #e3ff66;
+  /* Light that travels: a halo and a brighter core in each section, orbit rings behind the page, a pool under the pointer. */
+  --halo: min(88vw, 46rem);
+  --core: min(52vw, 21rem);
+  --glow: light-dark(rgb(40 63 219 / .09), rgb(108 138 255 / .1));
+  --glow-core: light-dark(rgb(40 63 219 / .11), rgb(146 170 255 / .12));
+  --ring: light-dark(rgb(40 63 219 / .11), rgb(155 170 255 / .1));
+  --beam: light-dark(rgb(40 63 219 / .17), rgb(155 170 255 / .2));
   --gutter: clamp(1.25rem, 6.7vw, 7.25rem);
   --space: clamp(3.5rem, 6.5vw, 6.5rem);
   --ease: cubic-bezier(.2, .72, .18, 1);
+  --ease-out: cubic-bezier(.22, .61, .36, 1);
   background: var(--paper);
   color: var(--ink);
   font: 450 100%/1.5 "DM Sans", Helvetica, Arial, sans-serif;
@@ -41,9 +49,15 @@
     --accent: LinkText;
     --cta: #263cda;
     --on-cta: #fff;
+    --glow: rgb(40 63 219 / .09);
+    --glow-core: rgb(40 63 219 / .12);
+    --ring: rgb(40 63 219 / .11);
+    --beam: rgb(40 63 219 / .12);
   }
 }
 *, *::before, *::after { box-sizing: border-box; }
+html[data-localizing] body { visibility: hidden; }
+html:lang(ru) { font-family: "Segoe UI", Arial, sans-serif; }
 body, p, h1, h2, h3 { margin: 0; }
 a { color: inherit; text-decoration: none; }
 img { display: block; }
@@ -78,6 +92,50 @@ section[id] { scroll-margin-top: 1rem; }
   width: min(78rem, 100% - 2 * var(--gutter));
   margin-inline: auto;
 }
+/* Each section carries its own light, painted behind the text of every section. Main clips the light to the content, so a
+   halo waiting below the page never adds scrollable space. */
+main { position: relative; isolation: isolate; overflow: clip; }
+main > section { position: relative; }
+
+/* Background */
+.orbits {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+  color: var(--ring);
+}
+.orbits svg { display: block; width: 100%; height: 100%; }
+.orbits .narrow { display: none; }
+/* Every section carries one light: a wide halo and a small bright core that share a resting point. */
+main > section::before,
+main > section::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: 50%;
+  aspect-ratio: 1;
+  margin: calc(var(--halo) / -2);
+  border-radius: 50%;
+  pointer-events: none;
+}
+main > section::after {
+  width: var(--halo);
+  background: radial-gradient(circle closest-side, var(--glow), transparent);
+}
+main > section::before {
+  width: var(--core);
+  margin: calc(var(--core) / -2);
+  background: radial-gradient(circle closest-side, var(--glow-core), transparent);
+}
+.hero::after, .hero::before { left: 78%; }
+#projects::after, #projects::before { left: 85%; top: 32%; }
+#approach::after, #approach::before { left: 10%; top: 66%; }
+.about::after, .about::before { left: 74%; top: 44%; }
+.about::after { background: radial-gradient(circle closest-side, rgb(238 240 255 / .08), transparent); }
+.about::before { background: radial-gradient(circle closest-side, rgb(238 240 255 / .12), transparent); }
 
 /* Masthead */
 .masthead {
@@ -110,21 +168,33 @@ section[id] { scroll-margin-top: 1rem; }
 }
 nav { gap: clamp(1.5rem, 3vw, 3rem); }
 nav a, .github { padding-block: .72rem; }
+nav a { position: relative; }
+nav a::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 .5rem;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  scale: 0 1;
+  transform-origin: 0 50%;
+}
 nav a:hover, .github:hover, .footer a:hover { color: var(--accent); }
-.utilities { justify-self: end; gap: clamp(1rem, 2.25vw, 2rem); }
+.utilities { justify-self: end; gap: .65rem; }
+.github { margin-inline-end: .6rem; }
 .github, .footer a { gap: .35rem; }
 .github .icon { width: 1rem; height: 1rem; }
-.theme-picker {
+:is(.theme-picker, .language-picker) {
   display: grid;
   position: relative;
   align-items: center;
   font-size: .9rem;
 }
-.theme-picker[hidden] { display: none; }
-.theme-picker select {
+:is(.theme-picker, .language-picker)[hidden] { display: none; }
+:is(.theme-picker, .language-picker) select {
   appearance: none;
   cursor: pointer;
-  width: 7.5rem;
+  width: 7.7rem;
   height: 2.75rem;
   padding-inline: 2.4rem 1.5rem;
   border: 1px solid var(--edge);
@@ -135,9 +205,23 @@ nav a:hover, .github:hover, .footer a:hover { color: var(--accent); }
   color: inherit;
   background: var(--paper);
 }
-.theme-picker select:hover { border-color: var(--ink); }
-.theme-picker svg { position: absolute; pointer-events: none; }
-.theme-icon { left: .85rem; width: 1.12rem; height: 1.12rem; }
+:is(.theme-picker, .language-picker) select:hover { border-color: var(--ink); }
+:is(.theme-picker, .language-picker) svg { position: absolute; pointer-events: none; }
+.theme-picker:lang(ru) select { width: 9.2rem; }
+.language-picker select {
+  width: 5.5rem;
+  padding: 0;
+  text-indent: -20rem;
+}
+.language-picker option { text-indent: 0; }
+.language-code {
+  position: absolute;
+  left: 2.15rem;
+  font-size: .8rem;
+  font-weight: 650;
+  pointer-events: none;
+}
+.theme-icon, .globe { left: .85rem; width: 1.12rem; height: 1.12rem; }
 .chevron { right: .68rem; width: .94rem; height: .94rem; }
 .light-icon, .dark-icon,
 [data-theme] .system-icon { display: none; }
@@ -176,6 +260,14 @@ h1 {
   line-height: .89;
   letter-spacing: -.071em;
 }
+h1:lang(ru), h1:lang(de) {
+  font-size: clamp(4.1rem, 7.7vw, 7.1rem);
+  line-height: .98;
+  letter-spacing: -.065em;
+}
+h1:lang(es), h1:lang(pt) { font-size: clamp(4.5rem, 8.7vw, 8rem); }
+h1:lang(ru) { letter-spacing: -.045em; }
+h2:lang(ru), h3:lang(ru) { letter-spacing: -.04em; }
 h1 .accent { margin-inline-start: .01em; }
 .lead {
   margin-block: clamp(1.5rem, 2.3vw, 2.25rem) clamp(1.65rem, 2.6vw, 2.5rem);
@@ -188,6 +280,9 @@ h1 .accent { margin-inline-start: .01em; }
 .actions, .links { display: flex; align-items: center; flex-wrap: wrap; }
 .actions { gap: .8rem; }
 .button {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -202,20 +297,49 @@ h1 .accent { margin-inline-start: .01em; }
   line-height: 1.3;
   letter-spacing: -.02em;
 }
+/* A pool of light inside the button. It sits under the label and follows the pointer. */
+.button::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(70% 150% at var(--mx, 50%) var(--my, 50%), var(--button-beam, rgb(255 255 255 / .2)), transparent 72%);
+  opacity: 0;
+}
 .button:hover { background: color-mix(in srgb, var(--cta) 88%, var(--ink)); }
 .button.secondary {
+  --button-beam: var(--beam);
   background: transparent;
   color: var(--ink);
   border: 1px solid var(--edge);
 }
 .button.secondary:hover { border-color: currentColor; }
 
-/* The two halves of a single orbit pass behind and in front of the original knot. */
+/* The knot sits in a short 3D scene: the ring behind it, the knot, then the ring in front. */
 .art {
   position: relative;
   isolation: isolate;
   overflow: clip;
   aspect-ratio: 1.08;
+  perspective: 60rem;
+}
+.play-knot {
+  position: absolute;
+  inset: 4% 8%;
+  width: 84%;
+  height: 92%;
+  border-radius: 50%;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.scene {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform-style: preserve-3d;
 }
 .knot {
   position: absolute;
@@ -227,6 +351,7 @@ h1 .accent { margin-inline-start: .01em; }
   overflow: hidden;
   border-radius: 50%;
   background: #2038d1;
+  isolation: isolate;
 }
 .knot img {
   width: 100%;
@@ -234,6 +359,29 @@ h1 .accent { margin-inline-start: .01em; }
   object-fit: cover;
   object-position: right center;
 }
+/* Light on the knot: one layer larger than the disc, holding a sheen and a shadow ring around the light. It never
+   moves far enough to bring its own edge into the disc, and it uses plain gradients only, which every browser draws
+   without special preparation. */
+.knot > span { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+.knot > .glare {
+  inset: -30%;
+  background:
+    radial-gradient(31% 31% at 50% 50%, rgb(255 255 255 / .5), transparent),
+    radial-gradient(56% 56% at 50% 50%, transparent 40%, rgb(4 7 70 / .55) 72%, rgb(4 7 70 / .28) 100%);
+  translate: calc(var(--px, 0) * 18.75%) calc(var(--py, 0) * 18.75%);
+}
+/* A tap sends out four rings of light. Each ring is fixed in size and only fades, so nothing is redrawn while it moves. */
+.knot > .ripple { opacity: 1; pointer-events: none; }
+.ripple i {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  opacity: 0;
+  background: radial-gradient(18% 18% at var(--rx, 50%) var(--ry, 50%), transparent 68%, rgb(238 255 176 / .96) 86%, transparent 100%);
+}
+.ripple i:nth-child(2) { background: radial-gradient(33% 33% at var(--rx, 50%) var(--ry, 50%), transparent 68%, rgb(255 255 255 / .9) 86%, transparent 100%); }
+.ripple i:nth-child(3) { background: radial-gradient(47% 47% at var(--rx, 50%) var(--ry, 50%), transparent 68%, rgb(255 255 255 / .76) 86%, transparent 100%); }
+.ripple i:nth-child(4) { background: radial-gradient(62% 62% at var(--rx, 50%) var(--ry, 50%), transparent 68%, rgb(255 255 255 / .58) 86%, transparent 100%); }
 .orbit {
   position: absolute;
   inset: 29% -3.5%;
@@ -290,12 +438,30 @@ h2 {
   aspect-ratio: 1.92;
   border-radius: 1.4rem;
   isolation: isolate;
+  perspective: 42rem;
+}
+/* One pass of light, then a pool that stays under the pointer. */
+.cover::before, .cover::after { content: ""; position: absolute; z-index: 1; pointer-events: none; }
+.cover::before {
+  inset: -30% -60%;
+  background: linear-gradient(108deg, transparent 43%, rgb(255 255 255 / .26) 50%, transparent 57%);
+  translate: -60% 0;
+  opacity: 0;
+}
+.cover::after {
+  left: 50%;
+  top: 50%;
+  width: 52%;
+  height: 118%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse closest-side, rgb(255 255 255 / .34), transparent);
+  translate: calc(-50% + var(--px, 0) * 36%) calc(-50% + var(--py, 0) * 50%);
+  opacity: 0;
 }
 .forecast {
   background: radial-gradient(ellipse at 43% 13%, #374ee0, #192e8a 55%, #121a49);
 }
-.forecast::before {
-  content: "";
+.grid {
   position: absolute;
   inset: -40%;
   transform: skewX(-19deg);
@@ -437,11 +603,12 @@ h3 + p, .split p {
   padding-block: var(--space);
 }
 .split h3 { margin-top: 0; }
-.about { background: #2339c9; color: white; }
-.about h2 span { color: var(--acid); }
+.about { isolation: isolate; overflow: clip; background: #2339c9; color: white; }
+.about h2 span:last-child { color: var(--acid); }
 .about p { color: #eef0ff; max-width: 42ch; }
 .about h2 + p { margin-top: 1.5rem; }
 .about .button {
+  --button-beam: rgb(255 255 255 / .55);
   margin-top: 1.8rem;
   background: var(--acid);
   color: #15161b;
@@ -460,30 +627,103 @@ h3 + p, .split p {
 
 /* Motion never gates content or intercepts scrolling. */
 @media (prefers-reduced-motion: no-preference) {
-  .knot img { animation: unfold 1.05s var(--ease); }
-  .orbit { animation: orbit-in 1.15s var(--ease); }
-  .spark { animation: glint 1s var(--ease); }
-  .project.arrived { animation: arrive .56s var(--ease); }
   a .icon { transition: transform .26s var(--ease); }
   a:is(:hover, :focus-visible) .icon { transform: translate(.14em, -.14em); }
   a:is(:hover, :focus-visible) :is(.down, .up) { transform: translateX(.2em); }
-  .button { transition: background-color .18s ease, scale .18s ease; }
+  .button { transition: scale .18s ease; }
   .button:active { scale: .975; }
+  nav a::after { transition: scale .3s var(--ease); }
+
+  /* Light follows the pointer and eases back when the pointer leaves. */
+  .hero::after,
+  .knot > .glare,
+  .cover > :is(.weather, .browser),
+  .cover::after { transition: translate .4s var(--ease-out), transform .4s var(--ease-out), opacity .4s ease; }
+  .art.live .scene { transition: transform .4s var(--ease-out); }
+  .art.live .orbit { transition: translate .6s var(--ease), scale .6s var(--ease); }
+  .button::before { transition: opacity .25s ease; }
+  .cover::before { transition: translate .9s var(--ease-out), opacity .25s ease; }
+  .hero::after { translate: calc(var(--px, 0) * 6%) calc(var(--py, 0) * 6%); }
+  .art.live .scene {
+    transform: rotateX(calc(var(--py, 0) * -7deg)) rotateY(calc(var(--px, 0) * 7deg));
+  }
+  .art.live .orbit.back { translate: 0 0 -3.25rem; scale: 1.054; }
+  .art.live .orbit.front { translate: 0 0 3.25rem; scale: .946; }
+  .hero[data-lit] .knot > .glare { opacity: 1; }
+
+  /* The satellite and the sparks keep a slow pulse while the hero is on screen. */
+  .satellite { animation: pulse 4.5s ease-in-out infinite; }
+  .spark.large { animation: twinkle 6s ease-in-out infinite; }
+  .spark.small { animation: twinkle 7.5s ease-in-out -3s infinite; }
+  :root[data-paused] :is(.satellite, .spark),
+  .art[data-offscreen] :is(.satellite, .spark) { animation-play-state: paused; }
 }
-@keyframes unfold {
-  from { clip-path: circle(4%); transform: scale(1.24) rotate(-18deg); }
-  to { clip-path: circle(72%); transform: scale(1) rotate(0deg); }
-}
-@keyframes orbit-in {
-  from { rotate: -54deg; opacity: 0; }
-}
-@keyframes glint {
-  from { transform: scale(.3) rotate(-45deg); opacity: 0; }
-}
-@keyframes arrive {
-  from { transform: translateY(1.25rem); opacity: .66; }
+/* Rasterize the first interaction at idle without a visible flash as the layers cool down. */
+.art[data-warm] .knot > :is(.glare, .ripple) { opacity: .001; transition: none; }
+/* Pointer, keyboard focus and touch all bring out the same light. */
+.button:is(:focus-visible, :active)::before,
+.project:active .cover::after { opacity: 1; }
+@media (hover: hover) {
+  nav a:is(:hover, :focus-visible)::after { scale: 1 1; }
+  .button:hover::before,
+  .project:is(:hover, :active) .cover::after,
+  .project:has(:focus-visible) .cover::after { opacity: 1; }
+  .project:is(:hover, :active) .cover::before,
+  .project:has(:focus-visible) .cover::before { translate: 60% 0; opacity: 1; }
 }
 
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .cover > :is(.weather, .browser) {
+    transform: rotateX(calc(var(--py, 0) * -5deg)) rotateY(calc(var(--px, 0) * 5deg));
+  }
+}
+
+/* Light travels through each section as it crosses the viewport. The core moves further than the halo. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    main > section::after { animation: travel linear both; animation-timeline: view(); }
+    main > section::before { animation: travel-core linear both; animation-timeline: view(); }
+    .scene { animation: drift linear both; animation-timeline: view(); }
+  }
+}
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .orbits svg { animation: rings linear both; animation-timeline: scroll(root block); }
+  }
+}
+@keyframes travel {
+  from { transform: translate3d(16%, 18%, 0) scale(.9); opacity: 0; }
+  22%, 78% { opacity: 1; }
+  50% { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-16%, -18%, 0) scale(.9); opacity: 0; }
+}
+@keyframes travel-core {
+  from { transform: translate3d(30%, 34%, 0) scale(.7); opacity: 0; }
+  26%, 74% { opacity: 1; }
+  50% { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-30%, -34%, 0) scale(.7); opacity: 0; }
+}
+@keyframes rings {
+  from { transform: translate3d(2vw, 3vh, 0) rotate(2deg); }
+  to { transform: translate3d(-4vw, -7vh, 0) rotate(-9deg); }
+}
+@keyframes drift {
+  from { translate: 0 7%; scale: 1.04; }
+  50% { translate: 0 0; scale: 1; }
+  to { translate: 0 -7%; scale: .97; }
+}
+@keyframes pulse {
+  50% { scale: 1.18; opacity: .82; }
+}
+@keyframes twinkle {
+  50% { scale: .78; rotate: 18deg; opacity: .55; }
+}
+
+@media (max-width: 72rem) {
+  .github { display: none; }
+  .masthead { grid-template-columns: auto 1fr auto; }
+  nav { justify-self: center; }
+}
 @media (max-width: 67rem) {
   :root { --gutter: 5vw; }
   .hero { grid-template-columns: 1.05fr 1fr; }
@@ -492,24 +732,45 @@ h3 + p, .split p {
   .category { font-size: .72rem; }
 }
 @media (max-width: 56rem) {
-  .github { display: none; }
   .hero { grid-template-columns: 1.18fr 1fr; }
   .actions .button { gap: .5rem; padding: .8rem 1rem; font-size: .9rem; }
   .links { column-gap: .8rem; }
 }
 @media (max-width: 47rem) {
   :root { --gutter: clamp(1.2rem, 6vw, 2.2rem); }
+  /* One moving halo per section on small screens. The fixed orbits still track scroll. */
+  main > section::before { content: none; }
+  main > section::after {
+    background:
+      radial-gradient(circle closest-side, var(--glow-core), transparent 46%),
+      radial-gradient(circle closest-side, var(--glow), transparent);
+  }
+  main > .about::after {
+    background: radial-gradient(circle closest-side, rgb(238 240 255 / .16), transparent);
+  }
+  .scene { animation: none; }
+  .orbits .wide { display: none; }
+  .orbits .narrow { display: inline; }
+  .hero::after { left: 50%; top: 76%; }
+  #projects::after { left: 80%; top: 30%; }
+  #approach::after { left: 16%; top: 50%; }
+  .about::after { left: 70%; top: 40%; }
   .masthead { min-height: 4.6rem; grid-template-columns: auto 1fr auto; gap: .6rem; }
   .signature > span { display: none; }
   .signature img { width: 2.2rem; height: 2.2rem; }
   nav { justify-content: center; gap: clamp(.82rem, 4vw, 1.8rem); font-size: .91rem; }
-  .theme-picker select { width: 3.25rem; padding: 0; text-indent: -12rem; font-size: 1rem; }
-  .theme-picker option { text-indent: 0; }
-  .theme-icon { left: .64rem; }
+  .theme-picker select, .theme-picker:lang(ru) select { width: 3.25rem; padding: 0; text-indent: -12rem; font-size: 1rem; }
+  .language-picker select { width: 4.85rem; font-size: 1rem; }
+  .language-code { left: 1.95rem; }
+  .utilities { gap: .45rem; }
+  :is(.theme-picker, .language-picker) option { text-indent: 0; }
+  .theme-icon, .globe { left: .64rem; }
   .chevron { right: .37rem; }
   .hero { display: flex; flex-direction: column; gap: 2rem; align-items: start; padding-block: 2.65rem 3rem; }
   .eyebrow { font-size: .74rem; margin-block-end: 1.2rem; }
   h1 { font-size: clamp(4.6rem, 19.6vw, 7.3rem); }
+  h1:lang(ru), h1:lang(de) { font-size: min(15.4vw, 6rem); }
+  h1:lang(es), h1:lang(pt) { font-size: min(18vw, 6.5rem); }
   .lead { margin-block: 1.35rem 1.55rem; max-width: 27rem; font-size: 1.08rem; }
   .art { width: min(100%, 28rem); align-self: center; }
   .project-grid, .split { grid-template-columns: 1fr; }
@@ -519,6 +780,16 @@ h3 + p, .split p {
   .links { font-size: .96rem; column-gap: 1.2rem; }
   .about h2 + p { margin-top: 1rem; }
   .about .button { margin-top: 1.4rem; }
+}
+@media (max-width: 33rem) {
+  .masthead { grid-template-columns: 1fr auto; gap: 0; padding-top: .7rem; }
+  .signature > span { display: inline; }
+  .signature { font-size: 1.3rem; gap: .48rem; }
+  nav { grid-column: 1 / -1; grid-row: 2; width: 100%; justify-content: space-between; }
+  .hero { padding-block-start: 2rem; gap: 1.45rem; }
+  .eyebrow { font-size: .71rem; }
+  .actions { gap: .6rem; }
+  .actions .button { padding-inline: .9rem; }
 }
 @media (max-width: 25.5rem) {
   .actions { gap: .55rem; }
@@ -531,8 +802,8 @@ h3 + p, .split p {
 }
 @media (max-width: 22rem) {
   :root { --gutter: .9rem; }
-  .masthead { gap: .4rem; }
-  nav { font-size: .83rem; gap: .6rem; }
+  nav { font-size: .86rem; gap: .6rem; }
+  .eyebrow { font-size: .67rem; letter-spacing: .065em; }
   .actions .button { gap: .3rem; padding-inline: .64rem; }
   .actions .secondary { padding-inline: 0; }
 }

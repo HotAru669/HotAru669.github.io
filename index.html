@@ -4,15 +4,43 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <meta name="description" content="Dmitry, independent developer of Telegram bots and lightweight websites. Explore the Raining or Not source release and connect on GitHub.">
-  <title>Dmitry — Independent Developer</title>
+  <meta name="description" data-copy="description" content="Dmitry, independent developer of Telegram bots and lightweight websites. Explore the Raining or Not source release and connect on GitHub.">
+  <title data-copy="title">Dmitry — Independent Developer</title>
   <script>
-    // Apply a saved override before the browser paints the page.
+    const supportedLanguages = ['en', 'ru', 'de', 'es', 'pt'];
+    let languageMode = 'auto';
+
+    function pageLanguage() {
+      if (languageMode !== 'auto') return languageMode;
+      const preferences = navigator.languages?.length ? navigator.languages : [navigator.language];
+      for (const tag of preferences) {
+        try {
+          const { language } = new Intl.Locale(tag);
+          if (supportedLanguages.includes(language)) return language;
+        } catch {
+          // Ignore malformed entries and try the next browser preference.
+        }
+      }
+      return 'en';
+    }
+
+    // Read preferences before paint. The defaults also work when storage is blocked.
     try {
-      const saved = localStorage.getItem('portfolio-theme');
-      if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
+      const themeChoice = localStorage.getItem('portfolio-theme');
+      if (themeChoice === 'light' || themeChoice === 'dark') document.documentElement.dataset.theme = themeChoice;
+      const choice = localStorage.getItem('portfolio-language');
+      if (supportedLanguages.includes(choice)) languageMode = choice;
     } catch {
-      // System colors still work when storage is blocked.
+      // Keep the browser defaults.
+    }
+
+    // Avoid flashing English while the deferred script translates the page.
+    // If it fails to load, DOMContentLoaded still restores the English HTML.
+    if (pageLanguage() !== 'en') {
+      document.documentElement.setAttribute('data-localizing', '');
+      document.addEventListener('DOMContentLoaded', () => {
+        document.documentElement.removeAttribute('data-localizing');
+      }, { once: true });
     }
   </script>
   <link rel="icon" href="assets/favicon.png" type="image/png">
@@ -25,17 +53,33 @@
     <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
     <symbol id="external" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
   </svg>
-  <a class="skip" href="#main">Skip to content</a>
+  <a class="skip" data-copy="skip" href="#main">Skip to content</a>
+
+  <!-- Far layer of the page background: three orbits that echo the ring around the knot. -->
+  <div class="orbits" aria-hidden="true">
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false">
+      <g class="wide" fill="none" stroke="currentColor" transform="rotate(-31 76 40)">
+        <ellipse cx="76" cy="40" rx="62" ry="33" vector-effect="non-scaling-stroke"/>
+        <ellipse cx="76" cy="40" rx="91" ry="48.5" opacity=".62" vector-effect="non-scaling-stroke"/>
+        <ellipse cx="76" cy="40" rx="131" ry="69.8" opacity=".4" vector-effect="non-scaling-stroke"/>
+      </g>
+      <g class="narrow" fill="none" stroke="currentColor" transform="rotate(-31 50 84)">
+        <ellipse cx="50" cy="84" rx="100" ry="18.6" vector-effect="non-scaling-stroke"/>
+        <ellipse cx="50" cy="84" rx="152" ry="28.2" opacity=".62" vector-effect="non-scaling-stroke"/>
+        <ellipse cx="50" cy="84" rx="220" ry="40.9" opacity=".4" vector-effect="non-scaling-stroke"/>
+      </g>
+    </svg>
+  </div>
 
   <header class="shell masthead">
-    <a class="signature" href="#top" aria-label="Dmitry, back to top">
-      <img src="assets/knot.webp" alt="" width="44" height="44">
-      <span>Dmitry<span class="accent">.</span></span>
+    <a class="signature" data-copy="home" href="#top" aria-label="Dmitry, back to top">
+      <img src="assets/knot-logo.webp" alt="" width="120" height="120">
+      <span><span data-copy="name">Dmitry</span><span class="accent">.</span></span>
     </a>
-    <nav aria-label="Main navigation">
-      <a href="#projects">Projects</a>
-      <a href="#approach">Approach</a>
-      <a href="#about">About</a>
+    <nav data-copy="nav" aria-label="Main navigation">
+      <a href="#projects" data-copy="projects">Projects</a>
+      <a href="#approach" data-copy="approach">Approach</a>
+      <a href="#about" data-copy="about">About</a>
     </nav>
     <div class="utilities">
       <a class="github" href="https://github.com/HotAru669">
@@ -47,10 +91,25 @@
           <g class="light-icon"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g>
           <path class="dark-icon" d="M20.5 14A9 9 0 0 1 10 3.5 8.8 8.8 0 1 0 20.5 14Z"/>
         </svg>
-        <select aria-label="Color theme" autocomplete="off">
-          <option value="system">System</option>
-          <option value="light">Light</option>
-          <option value="dark">Dark</option>
+        <select aria-label="Color theme" data-copy="theme" autocomplete="off">
+          <option value="system" data-copy="system">System</option>
+          <option value="light" data-copy="light">Light</option>
+          <option value="dark" data-copy="dark">Dark</option>
+        </select>
+        <svg viewBox="0 0 16 16" class="icon chevron" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
+      </label>
+      <label class="language-picker" hidden>
+        <svg viewBox="0 0 24 24" class="icon globe" aria-hidden="true">
+          <circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M2.5 12h19"/>
+        </svg>
+        <span class="language-code" aria-hidden="true">EN</span>
+        <select data-copy="language" aria-label="Page language" autocomplete="off">
+          <option value="auto" data-copy="auto">Auto</option>
+          <option value="en" lang="en">English</option>
+          <option value="ru" lang="ru">Русский</option>
+          <option value="de" lang="de">Deutsch</option>
+          <option value="es" lang="es">Español</option>
+          <option value="pt" lang="pt">Português</option>
         </select>
         <svg viewBox="0 0 16 16" class="icon chevron" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
       </label>
@@ -60,34 +119,40 @@
   <main id="main" tabindex="-1">
     <section class="shell hero" aria-labelledby="intro-title">
       <div class="intro">
-        <p class="eyebrow">Independent developer</p>
-        <h1 id="intro-title">Hi, I’m<br>Dmitry<span class="accent">.</span></h1>
-        <p class="lead">I build Telegram bots and lightweight websites. Have a project in mind? Let’s talk.</p>
+        <p class="eyebrow" data-copy="role">Independent developer</p>
+        <h1 id="intro-title"><span data-copy="greeting">Hi, I’m</span><br><span data-copy="name">Dmitry</span><span class="accent">.</span></h1>
+        <p class="lead" data-copy="lead">I build Telegram bots and lightweight websites. Have a project in mind? Let’s talk.</p>
         <div class="actions">
           <a class="button" href="https://github.com/HotAru669">
-            Connect on GitHub <svg class="icon" aria-hidden="true"><use href="#external"/></svg>
+            <span data-copy="connect">Connect on GitHub</span> <svg class="icon" aria-hidden="true"><use href="#external"/></svg>
           </a>
           <a class="button secondary" href="#projects">
-            View projects <svg class="icon down" aria-hidden="true"><use href="#arrow"/></svg>
+            <span data-copy="view">View projects</span> <svg class="icon down" aria-hidden="true"><use href="#arrow"/></svg>
           </a>
         </div>
       </div>
-      <div class="art" aria-hidden="true">
-        <div class="orbit back"></div>
-        <div class="knot">
-          <img src="assets/knot.webp" alt="" width="1000" height="970" fetchpriority="high">
+      <div class="art">
+        <div class="scene" aria-hidden="true">
+          <div class="orbit back"></div>
+          <div class="knot">
+            <img src="assets/knot.webp" srcset="assets/knot-560.webp 560w, assets/knot-800.webp 800w, assets/knot.webp 1000w" sizes="(max-width: 47rem) min(74vw, 23.5rem), (max-width: 56rem) 34vw, (max-width: 67rem) 36vw, min(37.5vw, 33.4rem)" alt="" width="1000" height="970" fetchpriority="high" decoding="async">
+            <span class="glare"></span>
+            <span class="ripple" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          </div>
+          <div class="orbit front"><span class="satellite"></span></div>
+          <span class="spark large"></span>
+          <span class="spark small"></span>
         </div>
-        <div class="orbit front"><span class="satellite"></span></div>
-        <span class="spark large"></span>
-        <span class="spark small"></span>
+        <button class="play-knot" type="button" data-copy="play" aria-label="Send a wave through the knot" hidden></button>
       </div>
     </section>
 
     <section class="shell projects" id="projects" aria-labelledby="projects-title">
-      <h2 id="projects-title">Selected projects<span class="accent">.</span></h2>
+      <h2 id="projects-title"><span data-copy="selected">Selected projects</span><span class="accent">.</span></h2>
       <div class="project-grid">
         <article class="project">
           <div class="cover forecast" aria-hidden="true">
+            <span class="grid"></span>
             <div class="weather">
               <div class="sun"></div>
               <div class="cloud"></div>
@@ -97,10 +162,10 @@
           <div class="project-info">
             <p class="category">Python · Telegram · Open-Meteo</p>
             <h3>Raining or Not</h3>
-            <p>Source code for a Telegram bot that turns hourly forecasts into the next local rain window. An optional 12-hour watch can flag rain arriving earlier than expected.</p>
+            <p data-copy="rain">Source code for a Telegram bot that turns hourly forecasts into the next local rain window. An optional 12-hour watch can flag rain arriving earlier than expected.</p>
             <div class="links">
-              <a href="https://github.com/HotAru669/rain/releases/tag/v0.1.0">Source release v0.1.0 <svg class="icon" aria-hidden="true"><use href="#external"/></svg></a>
-              <a href="https://github.com/HotAru669/rain">Repository <svg class="icon" aria-hidden="true"><use href="#external"/></svg></a>
+              <a href="https://github.com/HotAru669/rain/releases/tag/v0.1.0"><span data-copy="release">Source release v0.1.0</span> <svg class="icon" aria-hidden="true"><use href="#external"/></svg></a>
+              <a href="https://github.com/HotAru669/rain"><span data-copy="repository">Repository</span> <svg class="icon" aria-hidden="true"><use href="#external"/></svg></a>
             </div>
           </div>
         </article>
@@ -113,10 +178,10 @@
           </div>
           <div class="project-info">
             <p class="category">HTML · CSS · JavaScript</p>
-            <h3>This portfolio</h3>
-            <p>A small static site built around a single knot. It follows your system theme and keeps every project and link accessible even with JavaScript switched off.</p>
+            <h3 data-copy="portfolio">This portfolio</h3>
+            <p data-copy="site">A small static site built around a single knot. It follows your system theme and keeps every project and link accessible even with JavaScript switched off.</p>
             <div class="links">
-              <a href="https://github.com/HotAru669/HotAru669.github.io">View site source <svg class="icon" aria-hidden="true"><use href="#external"/></svg></a>
+              <a href="https://github.com/HotAru669/HotAru669.github.io"><span data-copy="source">View site source</span> <svg class="icon" aria-hidden="true"><use href="#external"/></svg></a>
             </div>
           </div>
         </article>
@@ -124,32 +189,32 @@
     </section>
 
     <section class="shell split approach" id="approach" aria-labelledby="approach-title">
-      <h2 id="approach-title">My approach<span class="accent">.</span></h2>
+      <h2 id="approach-title"><span data-copy="method">My approach</span><span class="accent">.</span></h2>
       <div>
-        <h3>Start with one question.</h3>
-        <p>“Will I need an umbrella?” A local rain window answers that without making you scan an hourly chart. For a one-time forecast, Raining or Not rounds the coordinates it sends to the weather service and keeps no location history.</p>
+        <h3 data-copy="question">Start with one question.</h3>
+        <p data-copy="answer">“Will I need an umbrella?” A local rain window answers that without making you scan an hourly chart. For a one-time forecast, Raining or Not rounds the coordinates it sends to the weather service and keeps no location history.</p>
       </div>
     </section>
 
     <section class="about" id="about" aria-labelledby="about-title">
       <div class="shell split">
         <div>
-          <h2 id="about-title">About me<span>.</span></h2>
-          <p>I’m Dmitry. I manage an office full-time and build independent software projects in my spare time.</p>
+          <h2 id="about-title"><span data-copy="about">About me</span><span>.</span></h2>
+          <p data-copy="bio">I’m Dmitry. I manage an office full-time and build independent software projects in my spare time.</p>
         </div>
         <div>
-          <h3>Let’s build something together.</h3>
-          <p>If there’s a routine task you’d like to simplify, I’d love to hear how you handle it today.</p>
+          <h3 data-copy="invite">Let’s build something together.</h3>
+          <p data-copy="contact">If there’s a routine task you’d like to simplify, I’d love to hear how you handle it today.</p>
           <a class="button" href="https://github.com/HotAru669">
-            Connect on GitHub <svg class="icon" aria-hidden="true"><use href="#external"/></svg>
+            <span data-copy="connect">Connect on GitHub</span> <svg class="icon" aria-hidden="true"><use href="#external"/></svg>
           </a>
         </div>
       </div>
     </section>
   </main>
   <footer class="shell footer">
-    <span>Dmitry<span class="accent">.</span></span>
-    <a href="#top">Back to top <svg class="icon up" aria-hidden="true"><use href="#arrow"/></svg></a>
+    <span><span data-copy="name">Dmitry</span><span class="accent">.</span></span>
+    <a href="#top"><span data-copy="back">Back to top</span> <svg class="icon up" aria-hidden="true"><use href="#arrow"/></svg></a>
   </footer>
 </body>
 </html>
